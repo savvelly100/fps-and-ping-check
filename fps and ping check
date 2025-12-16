@@ -1,0 +1,320 @@
+-- Rainbow FPS & Ping Display v4.1
+-- Synchronized Rainbow Edition
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Создание интерфейса
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RainbowFPSSync"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Основной фрейм с темным фоном для контраста
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 230, 0, 110)
+MainFrame.Position = UDim2.new(0.5, -115, 0.05, 0)
+MainFrame.BackgroundColor3 = Color3.new(0.08, 0.08, 0.08)
+MainFrame.BackgroundTransparency = 0.3
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Selectable = true
+
+-- Толстые радужные края (одинаковые цветом)
+local BorderThickness = 6
+local TopBorder = Instance.new("Frame")
+TopBorder.Name = "TopBorder"
+TopBorder.Size = UDim2.new(1, 0, 0, BorderThickness)
+TopBorder.Position = UDim2.new(0, 0, 0, 0)
+TopBorder.BackgroundTransparency = 0
+TopBorder.BorderSizePixel = 0
+TopBorder.ZIndex = 2
+
+local BottomBorder = Instance.new("Frame")
+BottomBorder.Name = "BottomBorder"
+BottomBorder.Size = UDim2.new(1, 0, 0, BorderThickness)
+BottomBorder.Position = UDim2.new(0, 0, 1, -BorderThickness)
+BottomBorder.BackgroundTransparency = 0
+BottomBorder.BorderSizePixel = 0
+BottomBorder.ZIndex = 2
+
+local LeftBorder = Instance.new("Frame")
+LeftBorder.Name = "LeftBorder"
+LeftBorder.Size = UDim2.new(0, BorderThickness, 1, 0)
+LeftBorder.Position = UDim2.new(0, 0, 0, 0)
+LeftBorder.BackgroundTransparency = 0
+LeftBorder.BorderSizePixel = 0
+LeftBorder.ZIndex = 2
+
+local RightBorder = Instance.new("Frame")
+RightBorder.Name = "RightBorder"
+RightBorder.Size = UDim2.new(0, BorderThickness, 1, 0)
+RightBorder.Position = UDim2.new(1, -BorderThickness, 0, 0)
+RightBorder.BackgroundTransparency = 0
+RightBorder.BorderSizePixel = 0
+RightBorder.ZIndex = 2
+
+-- Контейнер для текста
+local TextContainer = Instance.new("Frame")
+TextContainer.Name = "TextContainer"
+TextContainer.Size = UDim2.new(1, -BorderThickness*2, 1, -BorderThickness*2)
+TextContainer.Position = UDim2.new(0, BorderThickness, 0, BorderThickness)
+TextContainer.BackgroundTransparency = 1
+TextContainer.BorderSizePixel = 0
+TextContainer.ZIndex = 3
+
+-- Заголовок с радужным текстом
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Size = UDim2.new(1, 0, 0, 25)
+TitleLabel.Position = UDim2.new(0, 0, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "SYNC RAINBOW MONITOR"
+TitleLabel.TextSize = 17
+TitleLabel.Font = Enum.Font.GothamBlack
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Center
+TitleLabel.ZIndex = 3
+
+-- FPS текст (одинаковый цвет)
+local FPSLabel = Instance.new("TextLabel")
+FPSLabel.Name = "FPSLabel"
+FPSLabel.Size = UDim2.new(1, 0, 0, 35)
+FPSLabel.Position = UDim2.new(0, 0, 0, 25)
+FPSLabel.BackgroundTransparency = 1
+FPSLabel.Text = "FPS: 60"
+FPSLabel.TextSize = 24
+FPSLabel.Font = Enum.Font.GothamBold
+FPSLabel.TextXAlignment = Enum.TextXAlignment.Center
+FPSLabel.ZIndex = 3
+
+-- Ping текст (одинаковый цвет)
+local PingLabel = Instance.new("TextLabel")
+PingLabel.Name = "PingLabel"
+PingLabel.Size = UDim2.new(1, 0, 0, 35)
+PingLabel.Position = UDim2.new(0, 0, 0, 60)
+PingLabel.BackgroundTransparency = 1
+PingLabel.Text = "PING: 20ms"
+PingLabel.TextSize = 22
+PingLabel.Font = Enum.Font.GothamBold
+PingLabel.TextXAlignment = Enum.TextXAlignment.Center
+PingLabel.ZIndex = 3
+
+-- Иконка FPS (одинаковый цвет)
+local FPSIcon = Instance.new("ImageLabel")
+FPSIcon.Name = "FPSIcon"
+FPSIcon.Size = UDim2.new(0, 28, 0, 28)
+FPSIcon.Position = UDim2.new(0, 10, 0, 28)
+FPSIcon.BackgroundTransparency = 1
+FPSIcon.Image = "rbxassetid://3926305904"
+FPSIcon.ImageRectOffset = Vector2.new(964, 324)
+FPSIcon.ImageRectSize = Vector2.new(36, 36)
+FPSIcon.ZIndex = 3
+
+-- Иконка Ping (одинаковый цвет)
+local PingIcon = Instance.new("ImageLabel")
+PingIcon.Name = "PingIcon"
+PingIcon.Size = UDim2.new(0, 28, 0, 28)
+PingIcon.Position = UDim2.new(0, 10, 0, 63)
+PingIcon.BackgroundTransparency = 1
+PingIcon.Image = "rbxassetid://3926307971"
+PingIcon.ImageRectOffset = Vector2.new(124, 364)
+PingIcon.ImageRectSize = Vector2.new(36, 36)
+PingIcon.ZIndex = 3
+
+-- Сборка интерфейса
+TopBorder.Parent = MainFrame
+BottomBorder.Parent = MainFrame
+LeftBorder.Parent = MainFrame
+RightBorder.Parent = MainFrame
+TextContainer.Parent = MainFrame
+TitleLabel.Parent = TextContainer
+FPSLabel.Parent = TextContainer
+PingLabel.Parent = TextContainer
+FPSIcon.Parent = TextContainer
+PingIcon.Parent = TextContainer
+MainFrame.Parent = ScreenGui
+ScreenGui.Parent = PlayerGui
+
+-- Переменные для анимации
+local hue = 0
+local lastTime = tick()
+local frameCount = 0
+local fps = 60
+local ping = 0
+
+-- Общая скорость изменения цвета для всех элементов
+local rainbowSpeed = 0.8
+
+-- Функция HSV to RGB
+local function HSVtoRGB(h, s, v)
+    h = h % 1
+    local c = v * s
+    local x = c * (1 - math.abs((h * 6) % 2 - 1))
+    local m = v - c
+    local r, g, b = 0, 0, 0
+    
+    if h < 1/6 then
+        r, g, b = c, x, 0
+    elseif h < 2/6 then
+        r, g, b = x, c, 0
+    elseif h < 3/6 then
+        r, g, b = 0, c, x
+    elseif h < 4/6 then
+        r, g, b = 0, x, c
+    elseif h < 5/6 then
+        r, g, b = x, 0, c
+    else
+        r, g, b = c, 0, x
+    end
+    
+    return Color3.new(r + m, g + m, b + m)
+end
+
+-- Функция получения пинга
+local function getPing()
+    local stats = game:GetService("Stats")
+    local network = stats and stats.Network
+    if network then
+        return math.floor(network.ServerStatsItem["Data Ping"]:GetValue())
+    end
+    return 0
+end
+
+-- Функция обновления ВСЕХ элементов ОДНИМ цветом одновременно
+local function updateAllElementsWithSameColor()
+    local currentColor = HSVtoRGB(hue, 0.9, 1) -- Яркий насыщенный цвет
+    
+    -- Обновляем ВСЕ элементы ОДНИМ И ТЕМ ЖЕ цветом
+    local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+    
+    -- Границы (все 4 стороны одинаковые)
+    TopBorder.BackgroundColor3 = currentColor
+    BottomBorder.BackgroundColor3 = currentColor
+    LeftBorder.BackgroundColor3 = currentColor
+    RightBorder.BackgroundColor3 = currentColor
+    
+    -- Текст (все надписи одинаковые)
+    TitleLabel.TextColor3 = currentColor
+    FPSLabel.TextColor3 = currentColor
+    PingLabel.TextColor3 = currentColor
+    
+    -- Иконки (одинаковые с текстом)
+    FPSIcon.ImageColor3 = currentColor
+    PingIcon.ImageColor3 = currentColor
+    
+    -- Обновляем hue для следующего кадра
+    hue = (hue + rainbowSpeed * 0.005) % 1
+end
+
+-- Функция обновления FPS
+local function updateFPS()
+    frameCount = frameCount + 1
+    local currentTime = tick()
+    
+    if currentTime - lastTime >= 1 then
+        fps = math.floor(frameCount / (currentTime - lastTime))
+        frameCount = 0
+        lastTime = currentTime
+        
+        -- Обновление текста FPS
+        FPSLabel.Text = "FPS: " .. fps
+    end
+end
+
+-- Функция обновления Ping
+local function updatePing()
+    local currentPing = getPing()
+    
+    if currentPing ~= ping then
+        ping = currentPing
+        PingLabel.Text = "PING: " .. ping .. "ms"
+    end
+end
+
+-- Основной цикл обновления
+local connection = RunService.RenderStepped:Connect(function(deltaTime)
+    updateFPS()
+    updatePing()
+    updateAllElementsWithSameColor()
+end)
+
+-- Функция для перемещения меню
+local function setupDragging()
+    local dragging = false
+    local dragInput, dragStart, startPos
+    
+    local function update(input)
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, 
+                                       startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+    
+    MainFrame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = MainFrame.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    MainFrame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if dragging and (input == dragInput) then
+            update(input)
+        end
+    end)
+end
+
+-- Настройка перетаскивания
+setupDragging()
+
+-- Сохранение позиции при выходе
+game:GetService("Players").PlayerRemoving:Connect(function(player)
+    if player == LocalPlayer then
+        connection:Disconnect()
+    end
+end)
+
+-- Эффект появления
+MainFrame.Position = UDim2.new(0.5, -115, 0, -150)
+local appearTween = TweenService:Create(MainFrame, 
+    TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    {Position = UDim2.new(0.5, -115, 0.05, 0)}
+)
+appearTween:Play()
+
+-- Установка начального цвета (синий для старта)
+hue = 0.6
+updateAllElementsWithSameColor()
+
+print("═" .. string.rep("═", 50))
+print("🌈 SYNCHRONIZED RAINBOW DISPLAY v4.1 🌈")
+print("═" .. string.rep("═", 50))
+print("✨ All elements change color SIMULTANEOUSLY!")
+print("🎨 Same color for everything:")
+print("   • Borders (all 4 sides)")
+print("   • Title text")
+print("   • FPS text")
+print("   • PING text")
+print("   • FPS icon")
+print("   • PING icon")
+print("═" .. string.rep("═", 50))
+print("🔄 Perfect color synchronization")
+print("🎮 Drag to move window")
+print("═" .. string.rep("═", 50))
